@@ -1,8 +1,0 @@
-const Sound={ctx:null,muted:false,volume:.6,musicOff:false,timer:null,
-tone(f,d=.2,type='sine',at=0,to,gain=.14,attack=.02){if(this.muted)return;const c=this.ctx||(this.ctx=new(window.AudioContext||window.webkitAudioContext)());c.resume();const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain(),low=c.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);low.type='lowpass';low.frequency.value=1800;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain*this.volume+.0002,t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(low).connect(g).connect(c.destination);o.start(t);o.stop(t+d)},
-/* slow, soft harp-like music over a warm pad */
-music(){this.stopMusic();const scale=[262,294,330,392,440,523,587],chords=[[131,196],[110,165],[87,131],[98,147]];let n=2,beat=0;const step=()=>{if(this.musicOff||this.muted)return;if(beat%4===0)chords[(beat/4)%4].forEach(f=>this.tone(f,6.5,'sine',0,0,.05,2));n=Math.max(0,Math.min(6,n+[-2,-1,1,2][Math.random()*4|0]));if(beat%4!==3)this.tone(scale[n],2.8,'sine',.1,0,.07,.08);beat++};step();this.timer=setInterval(step,1500)},
-stopMusic(){clearInterval(this.timer)},
-play(n,k=0){const soft=(list,gap,d=.6)=>list.forEach((f,i)=>this.tone(f,d,'sine',i*gap));
-({tile_select:()=>this.tone(392+k*30,.15,'sine',0,0,.08),combo_chime:()=>soft([523,659,784,880].slice(0,2+k),.09),sunbeam_sweep:()=>soft([523,659,784,1047],.06,.8),scarab_hit:()=>this.tone(220,.35,'triangle',0,110),sandstorm_whoosh:()=>this.tone(196,1,'sine',0,392,.1,.3),water_splash:()=>this.tone(660,.5,'sine',0,330),level_win:()=>soft([523,659,784,1047],.18,1.4)})[n]?.();
-if(!this.muted)navigator.vibrate?.(n==='level_win'?[30,40,30]:8)}};
